@@ -31,10 +31,21 @@ type Expr struct {
 	Operator *token.Token
 }
 
-// Comprueba que una expression inicializda este vacia, es decir que no tenga valores asignados a ninguno de los campos.
-func (e *Expr) IsEmpty() bool {
-	return e.Val == nil && e.Type == 0 && e.Left == nil && e.Right == nil && e.Operator == nil
+func (e *Expr) Copy() Expr {
+	return Expr{
+		Name: e.Name,
+		Val: e.Val,
+		Type: e.Type,
+		Left: e.Left,
+		Right: e.Right,
+		Operator: e.Operator,
+	}
 }
+
+// Comprueba que una expression inicializda este vacia, es decir que no tenga valores asignados a ninguno de los campos.
+// func (e *Expr) IsEmpty() bool {
+// 	return e.Val == nil && e.Type == 0 && e.Left == nil && e.Right == nil && e.Operator == nil
+// }
 
 func NewUnaryExpr(operator token.Token, rightExpr *Expr) Expr {
 	return Expr{

@@ -56,6 +56,8 @@ func (i *interpreter) execute(s *ast.Stmt) {
 		stmt = *s
 	}
 	
+	//fmt.Println(stmt.Expr)
+
 	switch stmt.Type {
 	case ast.VarDeclarationStmt:
 		i.declareVar(&stmt)
@@ -262,7 +264,7 @@ func (i *interpreter) computeBynaryExpr(expr *ast.Expr) any {
 		return nil
 	}
 
-	//fmt.Printf("operando %v %v %v \n", l, expr.Operator.Lexeme, r)
+	fmt.Printf("operando %v %v %v \n", l, expr.Operator.Lexeme, r)
 
 	leftVal, okL := l.(float64)
 	rightVal, okR := r.(float64)

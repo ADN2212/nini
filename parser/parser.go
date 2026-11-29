@@ -2,8 +2,6 @@ package parser
 
 import (
 	"errors"
-	"fmt"
-
 	"github.com/ADN2212/nini/ast"
 	"github.com/ADN2212/nini/token"
 )
@@ -19,6 +17,7 @@ func Parse(tokens []token.Token) ([]ast.Stmt, error) {
 	parser := parser{tokens: tokens}
 
 	for !parser.isAtEnd() {
+		//fmt.Println("iter")
 		newStmt := parser.declaration()
 		if parser.err != nil {
 			return []ast.Stmt{}, parser.err
@@ -112,7 +111,7 @@ func (p *parser) expression() ast.Expr {
 func (p *parser) assignment() ast.Expr {
 	expr := p.or()
 	if p.match(token.Equal) {
-		//esta llamanda recursiva sirve para calcular la expresiones que deben hacece antes de assinar el valor a la variable.
+		//esta llamanda recursiva sirve para calcular la expresiones que deben hacerce antes de assinar el valor a la variable.
 		exprToAssing := p.assignment()
 		if expr.Type == ast.VarExpr {
 			name := expr.Name
@@ -125,105 +124,84 @@ func (p *parser) assignment() ast.Expr {
 
 func (p *parser) or() ast.Expr {
 	expr := p.and()
-	newExpr := ast.Expr{}
 	for p.match(token.Or) {
 		operator := p.previous()
-		right := p.equality()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &right, ast.LogicalExpr)
+		right := p.and()
+		leftExpr := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &leftExpr, &right, ast.LogicalExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) and() ast.Expr {
 	expr := p.equality()
-	newExpr := ast.Expr{}
 	for p.match(token.And) {
 		operator := p.previous()
 		right := p.equality()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &right, ast.LogicalExpr)
+		leftExpr := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &leftExpr, &right, ast.LogicalExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) equality() ast.Expr {
 	expr := p.comparison()
-	newExpr := ast.Expr{} //this is a sort of hack, I am missing the "why" here.
 	for p.match(token.BangEqual, token.EqualEqual) {
 		operator := p.previous()
 		r := p.comparison()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &r, ast.EqualityExpr)
+		leftExpr := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &leftExpr, &r, ast.EqualityExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) comparison() ast.Expr {
 	expr := p.term()
-	newExpr := ast.Expr{}
 	for p.match(token.Greater, token.GreaterEqual, token.Less, token.LessEqual) {
 		operator := p.previous()
 		r := p.term()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &r, ast.ComparisonExpr)
+		leftExpr := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &leftExpr, &r, ast.ComparisonExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) term() ast.Expr {
 	expr := p.factor()
-	newExpr := ast.Expr{}
 	for p.match(token.Minus, token.Plus) {
-		fmt.Println("adding term")
 		operator := p.previous()
 		r := p.factor()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &r, ast.TermExpr)
+		//esto es para evitar la creacion de un loop
+		//es decir que una expresion se tenga como hijo a si mismo.
+		prevExprCopy := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &prevExprCopy, &r, ast.TermExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) factor() ast.Expr {
 	expr := p.exponential()
-	newExpr := ast.Expr{}
 	for p.match(token.Slash, token.Star, token.Mod) {
-		fmt.Println("adding factor")
 		operator := p.previous()
 		right := p.exponential()
-		newExpr = ast.NewBynaryExpr(operator, &expr, &right, ast.FactorExpr)
+		prevExprCopy := expr.Copy()
+		expr = ast.NewBynaryExpr(operator, &prevExprCopy, &right, ast.FactorExpr)
 	}
-	if newExpr.IsEmpty() {
-		return expr
-	}
-	return newExpr
+	return expr
 }
 
 // esto es para expresiones de la forma a^b, donde a y b son expresiones
 func (p *parser) exponential() ast.Expr {
-	base := p.unary()
-	newExpr := ast.Expr{}
+	expr := p.unary()
 	for p.match(token.Hat) {
 		hat := p.previous() //este ha de ser el hat ^
 		//esto hace que la operacion sea asociativa hacia la derecha
 		//osea que 2^2^2 = 2^(2^2)
 		exponet := p.exponential()
-		newExpr = ast.NewBynaryExpr(hat, &base, &exponet, ast.ExponetialExpr)
+		base := expr.Copy()
+		expr = ast.NewBynaryExpr(hat, &base, &exponet, ast.ExponetialExpr)
 	}
-	if newExpr.IsEmpty() {
-		return base
-	}
-	return newExpr
+	return expr
 }
 
 func (p *parser) unary() ast.Expr {

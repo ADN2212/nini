@@ -1,6 +1,16 @@
+sea sumaDeCubos = 0;
+sea sumaAlCuadrado =0;
 sea i = 0;
 
 mientras(i <= 10) {
-    ver i;
+    sumaDeCubos = sumaDeCubos + i^3;
+    sumaAlCuadrado = sumaAlCuadrado + i;
     i = i + 1;
 }
+
+
+ver "despues del bucle";
+
+sumaAlCuadrado = sumaAlCuadrado^2;
+
+ver sumaDeCubos == sumaAlCuadrado;
