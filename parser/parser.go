@@ -17,7 +17,6 @@ func Parse(tokens []token.Token) ([]ast.Stmt, error) {
 	parser := parser{tokens: tokens}
 
 	for !parser.isAtEnd() {
-		//fmt.Println("iter")
 		newStmt := parser.declaration()
 		if parser.err != nil {
 			return []ast.Stmt{}, parser.err

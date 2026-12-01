@@ -6,11 +6,8 @@ mientras(i <= 10) {
     sumaDeCubos = sumaDeCubos + i^3;
     sumaAlCuadrado = sumaAlCuadrado + i;
     i = i + 1;
+    ver "current sum " + sumaDeCubos;
 }
 
-
-ver "despues del bucle";
-
 sumaAlCuadrado = sumaAlCuadrado^2;
-
 ver sumaDeCubos == sumaAlCuadrado;

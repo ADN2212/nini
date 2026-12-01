@@ -42,11 +42,6 @@ func (e *Expr) Copy() Expr {
 	}
 }
 
-// Comprueba que una expression inicializda este vacia, es decir que no tenga valores asignados a ninguno de los campos.
-// func (e *Expr) IsEmpty() bool {
-// 	return e.Val == nil && e.Type == 0 && e.Left == nil && e.Right == nil && e.Operator == nil
-// }
-
 func NewUnaryExpr(operator token.Token, rightExpr *Expr) Expr {
 	return Expr{
 		Type:     UnaryExpr,

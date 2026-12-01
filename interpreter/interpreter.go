@@ -43,6 +43,7 @@ func (i *interpreter) Interpret() (any, error) {
 		}
 	}
 
+	//fmt.Println("there are no more statements")
 	return nil, nil
 }
 
@@ -55,26 +56,33 @@ func (i *interpreter) execute(s *ast.Stmt) {
 	} else {
 		stmt = *s
 	}
-	
-	//fmt.Println(stmt.Expr)
 
 	switch stmt.Type {
 	case ast.VarDeclarationStmt:
 		i.declareVar(&stmt)
+		i.current++
 	case ast.PrintStmt:
 		i.printExpr(stmt.Expr)
+		i.current++
 	case ast.IfStmt:
 		i.executeIfStmt(&stmt)
+		i.current++
 	case ast.WhileStmt:
 		i.executeWhileStmt(&stmt)
+		i.current++
 	case ast.BlockStmt:
 		i.executeBLockStmt(&stmt)
+		//si este block statement fuera llamado por un while o if
+		//al terminar el otro estatement se suma 1 a current y al terminar el bloque tambien
+		//lo que hace que el interprete no ejecute algunas lienas
+		//i.current++
 	case ast.ExprStmt:
 		i.computeExpr(stmt.Expr)
+		i.current++
 	default:
 		i.err = UnknownStmtTypeErr
 	}
-	i.current++ //iterar al siguiente statement
+	//i.current++ //iterar al siguiente statement
 }
 
 func (i *interpreter) printExpr(expr *ast.Expr) {
@@ -103,7 +111,6 @@ func (i *interpreter) computeExpr(expr *ast.Expr) any {
 			return expr.Val
 		case ast.VarAssingmentExpr:
 			return i.computeVarAssingExpr(expr)
-		//Estas 4 caen dentro de la cantegoria de operaciones binarias
 		case ast.LogicalExpr:
 			return i.computeLogicalExpr(expr)
 		case ast.EqualityExpr, ast.ComparisonExpr, ast.TermExpr, ast.FactorExpr, ast.ExponetialExpr:
@@ -139,8 +146,7 @@ func (i *interpreter) computeVarAssingExpr(expr *ast.Expr) any {
 	return val
 }
 
-
-//Ahora empieza a tomar sentido, los statements no retornan nada, pero la expresiones si.
+// Ahora empieza a tomar sentido, los statements no retornan nada, pero la expresiones si.
 func (i *interpreter) executeWhileStmt(stmt *ast.Stmt) {
 	for {
 		val := i.computeExpr(stmt.Condition)
@@ -151,12 +157,13 @@ func (i *interpreter) executeWhileStmt(stmt *ast.Stmt) {
 			//el body de un while se puede interpretar como la then branch de un if isn't it ?
 			i.execute(stmt.ThenBranch)
 			if i.err != nil {
-				return 
+				return
 			}
 		} else {
 			break
 		}
 	}
+	//fmt.Println("Loop completed")
 }
 
 func (i *interpreter) executeIfStmt(stmt *ast.Stmt) {
@@ -166,7 +173,7 @@ func (i *interpreter) executeIfStmt(stmt *ast.Stmt) {
 	}
 	if isTruthy(condition) {
 		i.execute(stmt.ThenBranch)
-		return//sin este return se ejecutaria la esle branch en caso de existir.
+		return //sin este return se ejecutaria la esle branch en caso de existir.
 	}
 	if stmt.ElseBranch != nil {
 		i.execute(stmt.ElseBranch)
@@ -182,7 +189,7 @@ func (i *interpreter) executeBLockStmt(stmt *ast.Stmt) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return val, nil//esto tiene que retornar algo ???
+	return val, nil //esto tiene que retornar algo ???
 }
 
 func (i *interpreter) computeLogicalExpr(expr *ast.Expr) any {
@@ -264,7 +271,7 @@ func (i *interpreter) computeBynaryExpr(expr *ast.Expr) any {
 		return nil
 	}
 
-	fmt.Printf("operando %v %v %v \n", l, expr.Operator.Lexeme, r)
+	//fmt.Printf("operando %v %v %v \n", l, expr.Operator.Lexeme, r)
 
 	leftVal, okL := l.(float64)
 	rightVal, okR := r.(float64)
