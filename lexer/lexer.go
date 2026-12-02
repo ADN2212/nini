@@ -35,91 +35,91 @@ func ScanTokens(sourceCode string) ([]token.Token, error) {
 	return lexer.tokens, nil
 }
 
-func (lexer *lexer) isAtEnd() bool {
-	return lexer.current >= len(lexer.src)
+func (l *lexer) isAtEnd() bool {
+	return l.current >= len(l.src)
 }
 
-func (lexer *lexer) scanNextToken() {
+func (l *lexer) scanNextToken() {
 
-	char := lexer.advance()
+	char := l.advance()
 
 	switch char {
 	case '(':
-		lexer.addToken(token.LeftParen, nil) //algunos tokens no tienen valor literal
+		l.addToken(token.LeftParen, nil) //algunos tokens no tienen valor literal
 	case ')':
-		lexer.addToken(token.RightParen, nil)
+		l.addToken(token.RightParen, nil)
 	case '{':
-		lexer.addToken(token.LeftBrace, nil)
+		l.addToken(token.LeftBrace, nil)
 	case '}':
-		lexer.addToken(token.RightBrace, nil)
+		l.addToken(token.RightBrace, nil)
 	case ',':
-		lexer.addToken(token.Comma, nil)
+		l.addToken(token.Comma, nil)
 	case '.':
-		lexer.addToken(token.Dot, nil)
+		l.addToken(token.Dot, nil)
 	case '-':
-		lexer.addToken(token.Minus, nil)
+		l.addToken(token.Minus, nil)
 	case '+':
-		lexer.addToken(token.Plus, nil)
+		l.addToken(token.Plus, nil)
 	case ';':
-		lexer.addToken(token.Semicolon, nil)
+		l.addToken(token.Semicolon, nil)
 	case '*':
-		lexer.addToken(token.Star, nil)
+		l.addToken(token.Star, nil)
 	case '%':
-		lexer.addToken(token.Mod, nil)
+		l.addToken(token.Mod, nil)
 	case '^':
-		lexer.addToken(token.Hat, nil)
+		l.addToken(token.Hat, nil)
 
 	//en nini usare "no" para hacer negacioens
 	case '!':
-		if lexer.match('=') {
-			lexer.addToken(token.BangEqual, nil)
+		if l.match('=') {
+			l.addToken(token.BangEqual, nil)
 		} else {
-			lexer.err = ErrUnexpectedCharacter //el bang solo no es un caracter permitido.
+			l.err = ErrUnexpectedCharacter //el bang solo no es un caracter permitido.
 		}
 	case '=':
-		if lexer.match('=') {
-			lexer.addToken(token.EqualEqual, nil)
+		if l.match('=') {
+			l.addToken(token.EqualEqual, nil)
 		} else {
-			lexer.addToken(token.Equal, nil)
+			l.addToken(token.Equal, nil)
 		}
 
 	case '<':
-		if lexer.match('=') {
-			lexer.addToken(token.LessEqual, nil)
+		if l.match('=') {
+			l.addToken(token.LessEqual, nil)
 		} else {
-			lexer.addToken(token.Less, nil)
+			l.addToken(token.Less, nil)
 		}
 
 	case '>':
-		if lexer.match('=') {
-			lexer.addToken(token.GreaterEqual, nil)
+		if l.match('=') {
+			l.addToken(token.GreaterEqual, nil)
 		} else {
-			lexer.addToken(token.Greater, nil)
+			l.addToken(token.Greater, nil)
 		}
 	case '/':
 		// If you encounter two slashes in a row, consume a comment until the end of the line
 		//observeces como estos dos metodos no agregan ningun token
 		//esto es porque al interprete no le importan los comentarios, osea, estos no participan en la ejecuion de codigo.
-		if lexer.match('/') {
-			lexer.consumeLineComment()
+		if l.match('/') {
+			l.consumeLineComment()
 			break
 		}
 		//no multiline comments por ahora.
-		lexer.addToken(token.Slash, nil)
+		l.addToken(token.Slash, nil)
 	case ' ', '\r', '\t':
 		//Ignorar todos los espacios en blanco
 	case '\n':
-		lexer.line++ //si encuetra un salto de linea se limita a sumar uno a la linea
+		l.line++ //si encuetra un salto de linea se limita a sumar uno a la linea
 
 	case '"':
-		lexer.scanString()
+		l.scanString()
 	default:
 		if isDigit(char) {
-			lexer.scanNumber()
+			l.scanNumber()
 		} else if isAlpha(char) {
-			lexer.scanIdentifier()
+			l.scanIdentifier()
 		} else {
-			lexer.err = ErrUnexpectedCharacter
+			l.err = ErrUnexpectedCharacter
 		}
 
 	}
@@ -127,132 +127,132 @@ func (lexer *lexer) scanNextToken() {
 
 // Los indentificadores son los tokens que sirven para
 // nombrar variables, ej: num, hola10
-func (lexer *lexer) scanIdentifier() {
+func (l *lexer) scanIdentifier() {
 
-	for isAlphaNumeric(lexer.peek()) {
-		lexer.advance()
+	for isAlphaNumeric(l.peek()) {
+		l.advance()
 	}
 
 	//si es una palabra clave agregar ese token como tal
-	text := string(lexer.src[lexer.start:lexer.current])
+	text := string(l.src[l.start:l.current])
 	if t, ok := keywords[text]; ok {
-		lexer.addToken(t, nil) //las palabras claves no tienen valor asignado
+		l.addToken(t, nil) //las palabras claves no tienen valor asignado
 		return
 	}
 
 	//de lo contrario lo agregamos como identifier
 	//look estos no tienen valor definido
-	lexer.addToken(token.Identifier, nil) //los identificadores si, pero no en esta estapa
+	l.addToken(token.Identifier, nil) //los identificadores si, pero no en esta estapa
 }
 
 // como peek pero ve el que le sigue al siguiente
-func (lexer *lexer) peekNext() rune {
-	next := lexer.current + 1
+func (l *lexer) peekNext() rune {
+	next := l.current + 1
 	//si se cumple esto es porque que esta al final del file (o de la linea)
-	if next >= len(lexer.src) {
+	if next >= len(l.src) {
 		return 0
 	}
-	return lexer.src[next]
+	return l.src[next]
 }
 
-func (lexer *lexer) scanNumber() {
+func (l *lexer) scanNumber() {
 
 	//consumir todos los digitos
-	for isDigit(lexer.peek()) {
-		lexer.advance()
+	for isDigit(l.peek()) {
+		l.advance()
 	}
 
 	//si encuentra un punto y el caracter siguiente es un digito
 	//entonces estamos frete a un rual, ej: 5.55
-	if lexer.peek() == '.' && isDigit(lexer.peekNext()) {
+	if l.peek() == '.' && isDigit(l.peekNext()) {
 		// consume the dot
-		lexer.advance()
+		l.advance()
 		//otra vez consumir todos los digitos encontrados.
-		for isDigit(lexer.peek()) {
-			lexer.advance()
+		for isDigit(l.peek()) {
+			l.advance()
 		}
 	}
 
 	//finalmente toma el string (ej: "4.65") y lo parsea a flotante
-	text := string(lexer.src[lexer.start:lexer.current])
+	text := string(l.src[l.start:l.current])
 	num, err := strconv.ParseFloat(text, 64)
 	if err != nil {
-		lexer.err = ErrInvalidNumberLiteral
+		l.err = ErrInvalidNumberLiteral
 		return
 	}
 	//al final agrega un token de tipo num
-	lexer.addToken(token.Number, num)
+	l.addToken(token.Number, num)
 }
 
 // esta funcion toma el caracter al que se apunta actualmente
 // luego da un paso hacia adelante
 // current es el siguiente caracter a consumir, no el ultimo que se consumio
-func (lexer *lexer) advance() rune {
-	result := lexer.src[lexer.current]
-	lexer.current = lexer.current + 1
+func (l *lexer) advance() rune {
+	result := l.src[l.current]
+	l.current = l.current + 1
 	return result
 }
 
-func (lexer *lexer) addToken(t token.TokenType, literal any) {
+func (l *lexer) addToken(t token.TokenType, literal any) {
 	//Aqui se esta extrayendo del sub string que nombra el token, ej: "variable"
-	lexeme := string(lexer.src[lexer.start:lexer.current])
-	lexer.tokens = append(lexer.tokens, token.Token{
+	lexeme := string(l.src[l.start:l.current])
+	l.tokens = append(l.tokens, token.Token{
 		Type:    t,
 		Lexeme:  lexeme,
 		Literal: literal,
-		Line:    lexer.line,
+		Line:    l.line,
 	})
 }
 
 // Esta funcion sirve para detectar tokens compuestos como !=, >=, == etc
 // al hallar por ejemplo un !, antes de concluir que es un not, debemos comprobar que no sea un !=
 // lo mismo con > para >= y < para <=
-func (lexer *lexer) match(expected rune) bool {
-	if lexer.isAtEnd() {
+func (l *lexer) match(expected rune) bool {
+	if l.isAtEnd() {
 		return false
 	}
-	if lexer.src[lexer.current] != expected {
+	if l.src[l.current] != expected {
 		return false
 	}
-	lexer.current = lexer.current + 1
+	l.current = l.current + 1
 	return true
 }
 
-func (lexer *lexer) consumeLineComment() {
+func (l *lexer) consumeLineComment() {
 	//esto es como un while,
 	//mientras el token siguiente no sea un salto de linea (o el final del file) se seguira consumiento el siguiente carracter
-	for lexer.peek() != '\n' && !lexer.isAtEnd() {
-		lexer.advance()
+	for l.peek() != '\n' && !l.isAtEnd() {
+		l.advance()
 	}
 }
 
 // este metodo "chekea" el caracter siguiente pero no lo consume
-func (lexer *lexer) peek() rune {
-	if lexer.isAtEnd() {
+func (l *lexer) peek() rune {
+	if l.isAtEnd() {
 		return 0
 	}
-	return lexer.src[lexer.current]
+	return l.src[l.current]
 }
 
-func (lexer *lexer) scanString() {
+func (l *lexer) scanString() {
 	//agregar caracteres al string hasta que se encuente el cierre "
 	//o que se llegue al final del file
-	for lexer.peek() != '"' && !lexer.isAtEnd() {
+	for l.peek() != '"' && !l.isAtEnd() {
 		//esto es para soportar saltos de linea dentro de los strings (no se que tan buena idea sea)
-		if lexer.peek() == '\n' {
-			lexer.line++
+		if l.peek() == '\n' {
+			l.line++
 		}
-		lexer.advance()
+		l.advance()
 	}
 
-	if lexer.isAtEnd() {
-		lexer.err = ErrUnterminatedString
+	if l.isAtEnd() {
+		l.err = ErrUnterminatedString
 		return
 	}
 
-	lexer.advance()
+	l.advance()
 	//fmt.Println("Despues del segundo advance ...")
 	//agarra el subslice y lo transforma en string.
-	value := string(lexer.src[lexer.start+1 : lexer.current-1])
-	lexer.addToken(token.String, value) //genera el token corrspondente
+	value := string(l.src[l.start+1 : l.current-1])
+	l.addToken(token.String, value) //genera el token corrspondente
 }
