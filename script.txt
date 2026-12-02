@@ -1,13 +1,6 @@
-sea sumaDeCubos = 0;
-sea sumaAlCuadrado =0;
 sea i = 0;
 
-mientras(i <= 10) {
-    sumaDeCubos = sumaDeCubos + i^3;
-    sumaAlCuadrado = sumaAlCuadrado + i;
-    i = i + 1;
-    ver "current sum " + sumaDeCubos;
-}
+mientras(i <= 10) i = i + 1;
 
-sumaAlCuadrado = sumaAlCuadrado^2;
-ver sumaDeCubos == sumaAlCuadrado;
+
+ver "despues del bucle";

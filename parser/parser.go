@@ -64,9 +64,10 @@ func (p *parser) statement() ast.Stmt {
 		return p.whileStmt()
 	}
 
-	if p.match(token.LeftBrace) {
-		return ast.NewBlockStmt(p.block())
-	}
+	//no se si dejar o quitar los bloques a nivel del root del script.
+	// if p.match(token.LeftBrace) {
+	// 	return ast.NewBlockStmt(p.block())
+	// }
 
 	expr := p.expression()
 	stmt := ast.NewExprStmt(&expr)
@@ -78,8 +79,14 @@ func (p *parser) whileStmt() ast.Stmt {
 	p.consume(token.LeftParen, "Se espera un '(' despues de un mientras")
 	condition := p.expression()
 	p.consume(token.RightParen, "Se espera un ')' al final de la expresion de un mientras")
-	body := p.statement()
-	return ast.NewWhileStmt(&condition, &body)
+	//esto hace que forzosamente todo blucle sea seguido por un bloque
+	//en caso de decidirlo asi, tendria que hacerlo tambien con las condicionales para mantener la coherencia
+	if p.match(token.LeftBrace) {
+		body := ast.NewBlockStmt(p.block())
+		return ast.NewWhileStmt(&condition, &body)
+	}
+	p.err = errors.New("Se debe abrir un bloque para despues del ciclo") //crea un nuevo error con esto.
+	return ast.Stmt{}
 }
 
 func (p *parser) ifStatement() ast.Stmt {
