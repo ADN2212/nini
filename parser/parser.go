@@ -255,8 +255,8 @@ func (p *parser) primary() ast.Expr {
 	return ast.Expr{}
 }
 
-func (p *parser) consume(t token.TokenType, message string) token.Token {
-	if p.check(t) {
+func (p *parser) consume(tokenType token.TokenType, message string) token.Token {
+	if p.check(tokenType) {
 		return p.advance()
 	}
 	p.err = errors.New(message)
