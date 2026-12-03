@@ -65,9 +65,10 @@ func (p *parser) statement() ast.Stmt {
 	}
 
 	//no se si dejar o quitar los bloques a nivel del root del script.
-	// if p.match(token.LeftBrace) {
-	// 	return ast.NewBlockStmt(p.block())
-	// }
+	if p.match(token.LeftBrace) {
+		p.err = OrphanBlockErr //errors.New("Todo bloque debe ser hijo de un 'si' o un 'mientras' ")
+		return ast.Stmt{}
+	}
 
 	expr := p.expression()
 	stmt := ast.NewExprStmt(&expr)
@@ -85,7 +86,7 @@ func (p *parser) whileStmt() ast.Stmt {
 		body := ast.NewBlockStmt(p.block())
 		return ast.NewWhileStmt(&condition, &body)
 	}
-	p.err = errors.New("Se debe abrir un bloque para despues del ciclo") //crea un nuevo error con esto.
+	p.err = BlockMustBeOpenedAfterWhileErr
 	return ast.Stmt{}
 }
 
@@ -103,13 +104,13 @@ func (p *parser) ifStatement() ast.Stmt {
 				elseBranch := ast.NewBlockStmt(p.block())
 				return ast.NewIfStmt(&condition, &thenBranch, &elseBranch)
 			} else {
-				p.err = errors.New("Se debe abrir un bloque para el 'sino'") //declara un new error con esto.
+				p.err = BlockMustBeOpenedAfterElseErr
 				return ast.Stmt{}
 			}
 		}
 		return ast.NewIfStmt(&condition, &thenBranch, nil)
 	}
-	p.err = errors.New("Se debe abrir un bloque para el 'si'") //declara un new error con esto.
+	p.err = BlockMustBeOpenedAfterIfErr
 	return ast.Stmt{}
 }
 
