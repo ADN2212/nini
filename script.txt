@@ -1,6 +1,10 @@
-sea i = 0;
+sea i = 1;
 
-mientras(i <= 10) i = i + 1;
-
-
-ver "despues del bucle";
+mientras (i <= 10) {
+    si (i % 2 == 0) {
+        ver i + " es par";
+    } sino {
+        ver i + " es impar";
+    }
+    i = i + 1;
+}

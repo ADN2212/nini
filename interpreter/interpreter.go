@@ -70,12 +70,12 @@ func (i *interpreter) execute(s *ast.Stmt) {
 	case ast.WhileStmt:
 		i.executeWhileStmt(&stmt)
 		i.current++
-	case ast.BlockStmt:
-		i.executeBLockStmt(&stmt)
-		//si este block statement fuera llamado por un while o if
-		//al terminar el otro estatement se suma 1 a current y al terminar el bloque tambien
-		//lo que hace que el interprete no ejecute algunas lienas
-		//i.current++
+	//case ast.BlockStmt:
+	//i.executeBLockStmt(&stmt)
+	//si este block statement fuera llamado por un while o if
+	//al terminar el otro estatement se suma 1 a current y al terminar el bloque tambien
+	//lo que hace que el interprete no ejecute algunas lienas
+	//i.current++
 	case ast.ExprStmt:
 		i.computeExpr(stmt.Expr)
 		i.current++
@@ -155,7 +155,8 @@ func (i *interpreter) executeWhileStmt(stmt *ast.Stmt) {
 		}
 		if isTruthy(val) {
 			//el body de un while se puede interpretar como la then branch de un if isn't it ?
-			i.execute(stmt.ThenBranch)
+			//como ya estoy seguro de que a todo while le sigue un block statement, puedo llamar a ese metodo de forma dierecta.
+			i.executeBLockStmt(stmt.ThenBranch)
 			if i.err != nil {
 				return
 			}
@@ -172,15 +173,19 @@ func (i *interpreter) executeIfStmt(stmt *ast.Stmt) {
 		return //esto es solo para detener la ejecucion en caso de que pase un error
 	}
 	if isTruthy(condition) {
-		i.execute(stmt.ThenBranch)
+		//i.execute(stmt.ThenBranch)
+		//lo mismo por aqui, ya se que si o si esto es un block estatement.
+		i.executeBLockStmt(stmt.ThenBranch)
 		return //sin este return se ejecutaria la esle branch en caso de existir.
 	}
 	if stmt.ElseBranch != nil {
-		i.execute(stmt.ElseBranch)
+		//i.execute(stmt.ElseBranch)
+		i.executeBLockStmt(stmt.ElseBranch)
 	}
 }
 
 func (i *interpreter) executeBLockStmt(stmt *ast.Stmt) (any, error) {
+	//fmt.Println("Excuting block statemtns in a block ...")
 	newEnv := enviroment.NewEnv("sub env", i.env)
 	//como newEnv tiene como padre el env del interprete que llama a este metodo,
 	//aunque sea otra instancai podra acceder a las var del interprete anterior.

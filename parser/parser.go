@@ -93,12 +93,24 @@ func (p *parser) ifStatement() ast.Stmt {
 	p.consume(token.LeftParen, "Se espera '(' despues de un si")
 	condition := p.expression()
 	p.consume(token.RightParen, "Se espera ')' despues de la condicion de un si")
-	thenBranch := p.statement()
-	if p.match(token.Else) {
-		elseBranch := p.statement()
-		return ast.NewIfStmt(&condition, &thenBranch, &elseBranch)
+
+	//esto es para hacer enforzing de que le if statement tenga que estar seguido por un bloque.
+	//by the way esto se ve horrible, ve a ver como refactorizarlo luego.
+	if p.match(token.LeftBrace) {
+		thenBranch := ast.NewBlockStmt(p.block())
+		if p.match(token.Else) {
+			if p.match(token.LeftBrace) {
+				elseBranch := ast.NewBlockStmt(p.block())
+				return ast.NewIfStmt(&condition, &thenBranch, &elseBranch)
+			} else {
+				p.err = errors.New("Se debe abrir un bloque para el 'sino'") //declara un new error con esto.
+				return ast.Stmt{}
+			}
+		}
+		return ast.NewIfStmt(&condition, &thenBranch, nil)
 	}
-	return ast.NewIfStmt(&condition, &thenBranch, nil)
+	p.err = errors.New("Se debe abrir un bloque para el 'si'") //declara un new error con esto.
+	return ast.Stmt{}
 }
 
 func (p *parser) block() []ast.Stmt {
